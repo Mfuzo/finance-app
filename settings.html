@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Settings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">Settings</div>
+
+<!-- Dark Mode Toggle -->
+<div class="card">
+  <h3>Appearance</h3>
+  <label>
+    <input type="checkbox" id="darkModeToggle"> Dark Mode
+  </label>
+</div>
+
+<!-- Update Account Info -->
+<div class="card">
+  <h3>Update Account</h3>
+  <input type="text" id="newUsername" placeholder="New Username">
+  <input type="password" id="newPassword" placeholder="New Password">
+  <button onclick="updateAccount()">Update Account</button>
+</div>
+
+<!-- Delete Account -->
+<div class="card">
+  <h3>Danger Zone</h3>
+  <button onclick="deleteAccount()" style="background:#ff4444;color:#fff;">Delete Account</button>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='index.html'"><span>Home</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span>Transactions</span></div>
+  <div class="nav-item" onclick="window.location.href='investment.html'"><span>Invest</span></div>
+  <div class="nav-item" onclick="window.location.href='budget.html'"><span>Budget</span></div>
+  <div class="nav-item" onclick="window.location.href='settings.html'"><span>Settings</span></div>
+</div>
+
+<script>
+const currentUser = localStorage.getItem("currentUser");
+if(!currentUser) window.location.href="login.html";
+
+const darkModeToggle = document.getElementById("darkModeToggle");
+
+// ---------------- Load Dark Mode ----------------
+if(localStorage.getItem("darkMode") === "true"){
+  document.body.classList.add("dark-mode");
+  darkModeToggle.checked = true;
+}
+
+// ---------------- Toggle Dark Mode ----------------
+darkModeToggle.addEventListener("change", () => {
+  if(darkModeToggle.checked){
+    document.body.classList.add("dark-mode");
+    localStorage.setItem("darkMode", "true");
+  } else {
+    document.body.classList.remove("dark-mode");
+    localStorage.setItem("darkMode", "false");
+  }
+});
+
+// ---------------- Update Account ----------------
+function updateAccount(){
+  const newUsername = document.getElementById("newUsername").value.trim();
+  const newPassword = document.getElementById("newPassword").value;
+
+  if(!newUsername && !newPassword){
+    alert("Enter new username or password");
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem("users")||"{}");
+
+  // Update username
+  if(newUsername){
+    if(users[newUsername]){
+      alert("Username already exists");
+      return;
+    }
+
+    // Transfer all data
+    const transactions = localStorage.getItem(currentUser+"_transactions");
+    const investments = localStorage.getItem(currentUser+"_investments");
+    const budget = localStorage.getItem(currentUser+"_budget");
+
+    localStorage.setItem(newUsername+"_transactions", transactions);
+    localStorage.setItem(newUsername+"_investments", investments);
+    localStorage.setItem(newUsername+"_budget", budget);
+
+    // Update user list
+    users[newUsername] = users[currentUser];
+    delete users[currentUser];
+    localStorage.setItem("users", JSON.stringify(users));
+    localStorage.setItem("currentUser", newUsername);
+
+    alert("Username updated successfully!");
+  }
+
+  // Update password
+  if(newPassword){
+    const current = localStorage.getItem("currentUser");
+    users[current] = newPassword;
+    localStorage.setItem("users", JSON.stringify(users));
+    alert("Password updated successfully!");
+  }
+
+  document.getElementById("newUsername").value = "";
+  document.getElementById("newPassword").value = "";
+}
+
+// ---------------- Delete Account ----------------
+function deleteAccount(){
+  if(!confirm("Are you sure? This will delete all your data.")) return;
+
+  const users = JSON.parse(localStorage.getItem("users")||"{}");
+  delete users[currentUser];
+  localStorage.setItem("users", JSON.stringify(users));
+
+  localStorage.removeItem(currentUser+"_transactions");
+  localStorage.removeItem(currentUser+"_investments");
+  localStorage.removeItem(currentUser+"_budget");
+  localStorage.removeItem("currentUser");
+
+  alert("Account deleted successfully!");
+  window.location.href = "register.html";
+}
+</script>
+
+</body>
+</html>

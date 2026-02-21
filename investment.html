@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Investments</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="header">Investments</div>
+
+<!-- Add Investment Amounts -->
+<div class="card">
+  <h3>Invest Amounts</h3>
+  <p>Enter amounts for one or more options:</p>
+  <div id="investmentInputs"></div>
+  <button onclick="calculateAllInvestments()">Calculate Growth</button>
+</div>
+
+<div class="card">
+  <h3>Projected Growth (10 Years)</h3>
+  <canvas id="multiInvestmentChart"></canvas>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='index.html'"><span>Home</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span>Transactions</span></div>
+  <div class="nav-item" onclick="window.location.href='investment.html'"><span>Invest</span></div>
+  <div class="nav-item" onclick="window.location.href='budget.html'"><span>Budget</span></div>
+  <div class="nav-item" onclick="window.location.href='settings.html'"><span>Settings</span></div>
+</div>
+
+<script>
+const investmentOptions = [
+  {name:"RSA Gov Bond 10yr", rate:0.09},
+  {name:"RSA Gov Bond 5yr", rate:0.08},
+  {name:"Satrix Top 40 ETF", rate:0.12},
+  {name:"Satrix DIVI ETF", rate:0.10},
+  {name:"All Share Index Fund", rate:0.11},
+  {name:"RSA Inflation Linked Bond", rate:0.07},
+  {name:"NewFunds Govi ETF", rate:0.08},
+  {name:"RSA Fixed Deposit 12mo", rate:0.06}
+];
+
+let chart;
+
+// ---------------- Generate Inputs ----------------
+const container = document.getElementById("investmentInputs");
+investmentOptions.forEach((i, idx)=>{
+  const div = document.createElement("div");
+  div.style.marginBottom="8px";
+  div.innerHTML = `<label>${i.name} (Rate: ${(i.rate*100).toFixed(1)}%)</label><br>
+                   <input type="number" id="invest${idx}" placeholder="Amount R">`;
+  container.appendChild(div);
+});
+
+// ---------------- Calculate All Investments ----------------
+function calculateAllInvestments(){
+  const years = 10;
+  const labels = [];
+  for(let y=1; y<=years; y++) labels.push("Year "+y);
+
+  const datasets = [];
+
+  investmentOptions.forEach((i, idx)=>{
+    const amount = parseFloat(document.getElementById("invest"+idx).value);
+    if(!amount || amount<=0) return; // skip if no investment
+
+    const values = [];
+    for(let y=1; y<=years; y++){
+      const fv = amount * Math.pow(1+i.rate, y);
+      values.push(fv.toFixed(2));
+    }
+
+    datasets.push({
+      label:i.name,
+      data:values,
+      borderColor:`hsl(${idx*45}, 0%, 20%)`,
+      backgroundColor:`hsl(${idx*45}, 0%, 60%)`,
+      fill:false,
+      tension:0.2
+    });
+  });
+
+  if(chart) chart.destroy();
+  const ctx = document.getElementById("multiInvestmentChart").getContext("2d");
+  chart = new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:labels,
+      datasets:datasets
+    },
+    options:{ responsive:true, plugins:{ legend:{ display:true, position:'bottom' } } }
+  });
+}
+</script>
+
+</body>
+</html>
