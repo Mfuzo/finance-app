@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Budget</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">Budget</div>
+
+<!-- Set Budget Card -->
+<div class="card">
+  <h3>Set Monthly Budget</h3>
+  <input type="number" id="budgetAmount" placeholder="Enter Budget Amount (R)">
+  <button onclick="setBudget()">Save Budget</button>
+  <p id="status"></p>
+</div>
+
+<!-- Budget Overview Card -->
+<div class="card">
+  <h3>Budget Overview</h3>
+  <p>Total Expenses: R<span id="totalExpenses">0.00</span></p>
+  <p>Budget: R<span id="budgetValue">0.00</span></p>
+  <p>Remaining: R<span id="remainingBudget">0.00</span></p>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='index.html'"><span>Home</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span>Transactions</span></div>
+  <div class="nav-item" onclick="window.location.href='investment.html'"><span>Invest</span></div>
+  <div class="nav-item" onclick="window.location.href='budget.html'"><span>Budget</span></div>
+  <div class="nav-item" onclick="window.location.href='settings.html'"><span>Settings</span></div>
+</div>
+
+<script>
+const currentUser = localStorage.getItem("currentUser");
+if(!currentUser){ window.location.href="login.html"; }
+
+let transactions = JSON.parse(localStorage.getItem(currentUser+"_transactions")||"[]");
+
+// ---------------- Set Budget ----------------
+function setBudget(){
+  const amount = parseFloat(document.getElementById("budgetAmount").value);
+  if(!amount || amount <= 0){
+    alert("Enter a valid budget amount");
+    return;
+  }
+  localStorage.setItem(currentUser+"_budget", amount);
+  document.getElementById("status").textContent = "Budget saved!";
+  calculateBudget();
+  document.getElementById("budgetAmount").value = "";
+}
+
+// ---------------- Calculate Budget Overview ----------------
+function calculateBudget(){
+  const totalExpenses = transactions.reduce((sum,t)=> t.type==="expense"? sum+t.amount : sum,0);
+  const budget = parseFloat(localStorage.getItem(currentUser+"_budget")) || 0;
+  const remaining = budget - totalExpenses;
+
+  document.getElementById("totalExpenses").textContent = totalExpenses.toFixed(2);
+  document.getElementById("budgetValue").textContent = budget.toFixed(2);
+  const remainingEl = document.getElementById("remainingBudget");
+  remainingEl.textContent = remaining.toFixed(2);
+
+  remainingEl.style.color = remaining < 0 ? "#ff4444" : "#222";
+}
+
+// ---------------- Load Dark Mode ----------------
+if(localStorage.getItem("darkMode") === "true"){
+  document.body.classList.add("dark-mode");
+}
+
+// ---------------- Initial ----------------
+calculateBudget();
+</script>
+
+</body>
+</html>

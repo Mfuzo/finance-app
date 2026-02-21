@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="header">Dashboard</div>
+
+<!-- Navigation -->
+<div class="card">
+  <button onclick="window.location.href='reports.html'">Reports</button>
+  <button onclick="window.location.href='budget.html'">Budget</button>
+  <button onclick="window.location.href='investment.html'">Investments</button>
+  <button onclick="window.location.href='transactions.html'">Transactions</button>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<!-- Monthly Filter -->
+<div class="card">
+  <h3>Filter by Month</h3>
+  <input type="month" id="filterMonth" onchange="calculateDashboard()">
+</div>
+
+<!-- Balance & Summary -->
+<div class="card">
+  <h3>Summary</h3>
+  <p>Balance: <span id="balance">R0</span></p>
+  <p>Income: <span id="incomeTotal">R0</span></p>
+  <p>Expenses: <span id="expenseTotal">R0</span></p>
+  <p>Surplus: <span id="surplusTotal">R0</span></p>
+  <p>Total Investments: <span id="totalInvested">R0</span></p>
+  <p>Projected 10yr Value: <span id="projectedInvest">R0</span></p>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='index.html'"><span>Home</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span>Transactions</span></div>
+  <div class="nav-item" onclick="window.location.href='investment.html'"><span>Invest</span></div>
+  <div class="nav-item" onclick="window.location.href='budget.html'"><span>Budget</span></div>
+  <div class="nav-item" onclick="window.location.href='settings.html'"><span>Settings</span></div>
+</div>
+
+<script>
+const currentUser = localStorage.getItem("currentUser");
+if(!currentUser) window.location.href="login.html";
+
+let transactions = JSON.parse(localStorage.getItem(currentUser+"_transactions")||"[]");
+let investments = JSON.parse(localStorage.getItem(currentUser+"_investments")||"[]");
+
+// ---------------- Load Dark Mode ----------------
+if(localStorage.getItem("darkMode") === "true"){
+  document.body.classList.add("dark-mode");
+}
+
+// ---------------- Calculate Dashboard ----------------
+function calculateDashboard(){
+  const filter = document.getElementById("filterMonth").value;
+  let filtered = transactions;
+  if(filter){
+    filtered = transactions.filter(t=> t.date.startsWith(filter));
+  }
+
+  let income=0, expense=0;
+  filtered.forEach(t=>{
+    if(t.type==='income') income+=t.amount;
+    else expense+=t.amount;
+  });
+
+  const balance = income - expense;
+  const surplus = balance;
+
+  document.getElementById("balance").textContent = "R"+balance.toFixed(2);
+  document.getElementById("incomeTotal").textContent = "R"+income.toFixed(2);
+  document.getElementById("expenseTotal").textContent = "R"+expense.toFixed(2);
+  document.getElementById("surplusTotal").textContent = "R"+surplus.toFixed(2);
+
+  // Investments summary
+  let totalInvested=0, projected=0;
+  investments.forEach(i=>{
+    totalInvested += i.amount;
+    projected += i.future;
+  });
+
+  document.getElementById("totalInvested").textContent = "R"+totalInvested.toFixed(2);
+  document.getElementById("projectedInvest").textContent = "R"+projected.toFixed(2);
+}
+
+// ---------------- Logout ----------------
+function logout(){
+  localStorage.removeItem("currentUser");
+  window.location.href="login.html";
+}
+
+// ---------------- Initial Calculation ----------------
+calculateDashboard();
+</script>
+
+</body>
+</html>

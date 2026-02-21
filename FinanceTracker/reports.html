@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Reports</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="header">Reports</div>
+
+<!-- Monthly Filter -->
+<div class="card">
+  <h3>Filter by Month</h3>
+  <input type="month" id="filterMonth" onchange="renderReports()">
+</div>
+
+<!-- Total Income vs Expenses -->
+<div class="card">
+  <h3>Income vs Expenses</h3>
+  <canvas id="barChart"></canvas>
+</div>
+
+<!-- Expenses by Category -->
+<div class="card">
+  <h3>Expenses by Category</h3>
+  <canvas id="categoryChart"></canvas>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='index.html'"><span>Home</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span>Transactions</span></div>
+  <div class="nav-item" onclick="window.location.href='investment.html'"><span>Invest</span></div>
+  <div class="nav-item" onclick="window.location.href='budget.html'"><span>Budget</span></div>
+  <div class="nav-item" onclick="window.location.href='settings.html'"><span>Settings</span></div>
+</div>
+
+<script>
+const currentUser = localStorage.getItem("currentUser");
+if(!currentUser) window.location.href="login.html";
+
+let transactions = JSON.parse(localStorage.getItem(currentUser+"_transactions")||"[]");
+
+let barChart, categoryChart;
+
+// ---------------- Render Reports ----------------
+function renderReports(){
+  const filter = document.getElementById("filterMonth").value;
+  let filtered = transactions;
+  if(filter){
+    filtered = transactions.filter(t=> t.date.startsWith(filter));
+  }
+
+  // Income vs Expenses
+  let incomeTotal=0, expenseTotal=0;
+  filtered.forEach(t=>{
+    if(t.type==='income') incomeTotal+=t.amount;
+    else expenseTotal+=t.amount;
+  });
+
+  if(barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('barChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Income','Expenses'],
+      datasets:[{data:[incomeTotal, expenseTotal], backgroundColor:['#222','#888']}]
+    },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  });
+
+  // Expenses by Category
+  const categories = ['Food','Rent','Transport','Entertainment','Health','Utilities','Others'];
+  const categoryTotals = categories.map(c=>{
+    return filtered.filter(t=>t.type==='expense' && t.category===c)
+                   .reduce((sum,t)=>sum+t.amount,0);
+  });
+
+  if(categoryChart) categoryChart.destroy();
+  categoryChart = new Chart(document.getElementById('categoryChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:categories,
+      datasets:[{label:'Expenses (R)', data:categoryTotals, backgroundColor:'#222'}]
+    },
+    options:{ responsive:true }
+  });
+}
+
+// ---------------- Initial Render ----------------
+renderReports();
+</script>
+
+</body>
+</html>

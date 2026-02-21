@@ -1,0 +1,177 @@
+/* ---------- Base Styles ---------- */
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  color: #222;
+  margin: 0;
+  padding: 0;
+}
+
+.header {
+  background: #222;
+  color: #fff;
+  padding: 20px;
+  font-size: 22px;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: #fff;
+  margin: 20px auto;
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* ---------- Inputs, Selects, Buttons ---------- */
+input, select {
+  width: 90%;
+  padding: 10px;
+  margin: 5px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #222;
+}
+
+button {
+  width: 95%;
+  padding: 10px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 6px;
+  background: #222;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #555;
+}
+
+/* Danger buttons */
+button[style*="background:#ff4444"] {
+  background: #ff4444 !important;
+}
+
+button[style*="background:#ff4444"]:hover {
+  background: #ff2222 !important;
+}
+
+/* ---------- Bottom Navigation ---------- */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: #222;
+  padding: 10px 0;
+  position: fixed;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+}
+
+.nav-item {
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.nav-item:hover {
+  color: #aaa;
+}
+
+/* ---------- Lists ---------- */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: #f0f0f0;
+  margin: 5px 0;
+  padding: 10px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+}
+
+/* Buttons inside lists */
+li button {
+  width: auto;
+  padding: 5px 10px;
+  margin-left: 5px;
+  font-size: 13px;
+}
+
+/* ---------- Dark Mode ---------- */
+body.dark-mode {
+  background: #222;
+  color: #fff;
+}
+
+body.dark-mode .card {
+  background: #333;
+  color: #fff;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+body.dark-mode input, 
+body.dark-mode select {
+  background: #555;
+  color: #fff;
+  border: 1px solid #888;
+}
+
+body.dark-mode button {
+  background: #fff;
+  color: #222;
+}
+
+body.dark-mode button:hover {
+  background: #ccc;
+}
+
+body.dark-mode .bottom-nav {
+  background: #111;
+}
+
+body.dark-mode .nav-item {
+  color: #fff;
+}
+
+/* ---------- Responsive ---------- */
+@media screen and (max-width: 500px) {
+  .card {
+    width: 95%;
+    padding: 15px;
+  }
+
+  button, input, select {
+    font-size: 14px;
+    padding: 8px;
+  }
+
+  .header {
+    font-size: 20px;
+    padding: 15px;
+  }
+
+  .nav-item {
+    font-size: 12px;
+  }
+}

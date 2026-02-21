@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Transactions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">Transactions</div>
+
+<!-- Add Transaction -->
+<div class="card">
+  <h3>Add Transaction</h3>
+  <input type="text" id="transactionName" placeholder="Transaction name">
+  <input type="number" id="transactionAmount" placeholder="Amount (R)">
+  <select id="transactionType">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+  <select id="transactionCategory">
+    <option value="Salary">Salary</option>
+    <option value="Food">Food</option>
+    <option value="Rent">Rent</option>
+    <option value="Transport">Transport</option>
+    <option value="Entertainment">Entertainment</option>
+    <option value="Health">Health</option>
+    <option value="Utilities">Utilities</option>
+    <option value="Others">Others</option>
+  </select>
+  <button onclick="addTransaction()">Add Transaction</button>
+</div>
+
+<!-- Monthly Filter -->
+<div class="card">
+  <h3>Filter by Month</h3>
+  <input type="month" id="filterMonth">
+  <button onclick="renderTransactions()">Apply Filter</button>
+</div>
+
+<!-- Transaction List -->
+<div class="card">
+  <h3>Transaction History</h3>
+  <ul id="transactionList"></ul>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='index.html'"><span>Home</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span>Transactions</span></div>
+  <div class="nav-item" onclick="window.location.href='investment.html'"><span>Invest</span></div>
+  <div class="nav-item" onclick="window.location.href='budget.html'"><span>Budget</span></div>
+  <div class="nav-item" onclick="window.location.href='settings.html'"><span>Settings</span></div>
+</div>
+
+<script>
+const currentUser = localStorage.getItem("currentUser");
+if(!currentUser) window.location.href="login.html";
+
+let transactions = JSON.parse(localStorage.getItem(currentUser+"_transactions") || "[]");
+
+// ---------------- Add Transaction ----------------
+function addTransaction(){
+  const name = document.getElementById("transactionName").value.trim();
+  const amount = parseFloat(document.getElementById("transactionAmount").value);
+  const type = document.getElementById("transactionType").value;
+  const category = document.getElementById("transactionCategory").value;
+
+  if(!name || !amount || amount <= 0){
+    alert("Enter valid transaction details");
+    return;
+  }
+
+  const date = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  transactions.push({name, amount, type, category, date});
+  saveTransactions();
+  renderTransactions();
+
+  document.getElementById("transactionName").value = "";
+  document.getElementById("transactionAmount").value = "";
+}
+
+// ---------------- Edit & Delete ----------------
+function editTransaction(index){
+  const t = transactions[index];
+  const newName = prompt("Edit Name:", t.name);
+  if(newName === null) return;
+  const newAmount = parseFloat(prompt("Edit Amount:", t.amount));
+  if(isNaN(newAmount) || newAmount <= 0) return alert("Invalid amount");
+  const newType = prompt("Edit Type: income or expense", t.type);
+  if(newType !== "income" && newType !== "expense") return alert("Invalid type");
+  const newCategory = prompt("Edit Category:", t.category);
+  if(!newCategory) return alert("Invalid category");
+
+  transactions[index] = {...t, name:newName, amount:newAmount, type:newType, category:newCategory};
+  saveTransactions();
+  renderTransactions();
+}
+
+function deleteTransaction(index){
+  if(!confirm("Delete this transaction?")) return;
+  transactions.splice(index,1);
+  saveTransactions();
+  renderTransactions();
+}
+
+// ---------------- Save ----------------
+function saveTransactions(){
+  localStorage.setItem(currentUser+"_transactions", JSON.stringify(transactions));
+}
+
+// ---------------- Render Transaction List ----------------
+function renderTransactions(){
+  const list = document.getElementById("transactionList");
+  list.innerHTML = "";
+  const filter = document.getElementById("filterMonth").value;
+
+  let filtered = transactions;
+  if(filter){
+    filtered = transactions.filter(t=>{
+      return t.date.startsWith(filter);
+    });
+  }
+
+  filtered.slice().reverse().forEach((t,i)=>{
+    const li = document.createElement("li");
+    li.innerHTML = `<strong>${t.name}</strong> - R${t.amount.toFixed(2)} (${t.type}) - <em>${t.category}</em> - <em>${t.date}</em>
+                    <button onclick="editTransaction(${transactions.indexOf(t)})" style="background:#444;color:#fff;">Edit</button>
+                    <button onclick="deleteTransaction(${transactions.indexOf(t)})" style="background:#ff4444;color:#fff;">Delete</button>`;
+    list.appendChild(li);
+  });
+}
+
+// ---------------- Initial Render ----------------
+renderTransactions();
+</script>
+
+</body>
+</html>
